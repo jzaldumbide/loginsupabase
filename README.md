@@ -1,747 +1,483 @@
-🔐 Login con Ionic Angular Standalone y Supabase
+<div align="center">
 
-Desarrollo de Aplicaciones Móviles
+# 🔐 Login con Ionic, Angular Standalone y Supabase
 
-Aplicación de ejemplo para implementar autenticación de usuarios utilizando Ionic Framework, Angular Standalone y Supabase.
+### Guía práctica de autenticación para Desarrollo de Aplicaciones Móviles
 
-Este proyecto permite comprender cómo integrar una aplicación móvil con un servicio de autenticación en la nube.
+[![Ionic](https://img.shields.io/badge/Ionic-Framework-3880FF?style=for-the-badge&logo=ionic&logoColor=white)](https://ionicframework.com/)
+[![Angular](https://img.shields.io/badge/Angular-Standalone-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://angular.dev/)
+[![Supabase](https://img.shields.io/badge/Supabase-Auth-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-🎯 Objetivos de aprendizaje
+**Escuela Politécnica Nacional · Desarrollo de Aplicaciones Móviles**
 
-Al finalizar esta práctica, el estudiante podrá:
+[📂 Ver código](https://github.com/jzaldumbide/loginsupabase/tree/main/src/app) · [📖 Documentación de Supabase](https://supabase.com/docs/guides/auth) · [⚡ Documentación de Ionic](https://ionicframework.com/docs)
 
-1. Crear un proyecto Ionic utilizando Angular Standalone.
-2. Configurar un proyecto en Supabase.
-3. Conectar una aplicación Ionic con Supabase.
-4. Implementar registro de usuarios.
-5. Implementar inicio de sesión mediante correo y contraseña.
-6. Consultar la sesión del usuario autenticado.
-7. Cerrar sesión.
-8. Comprender el funcionamiento de los servicios y la autenticación en Angular.
+</div>
 
-⸻
+---
 
-1. Tecnologías utilizadas
+> [!NOTE]
+> Este README es una **guía didáctica de referencia** para reproducir un login con Ionic Angular Standalone y Supabase. Los fragmentos de código muestran una implementación propuesta: **no se han verificado contra los archivos del repositorio**. Si el proyecto existente tiene otros nombres de páginas, servicios o rutas, adapta los ejemplos.
 
-Tecnología	Descripción
-Ionic	Framework para desarrollar aplicaciones móviles híbridas
-Angular	Framework para desarrollar interfaces web
-TypeScript	Lenguaje utilizado para implementar la lógica
-Supabase	Plataforma backend basada en PostgreSQL
-Supabase Auth	Servicio de autenticación de usuarios
-Capacitor	Permite ejecutar aplicaciones Ionic en Android e iOS
+## 📑 Contenido
 
-¿Qué es Supabase?
+- [🎯 Objetivos](#-objetivos)
+- [🧰 Tecnologías y requisitos](#-tecnologías-y-requisitos)
+- [🏗️ Arquitectura](#️-arquitectura)
+- [🚀 1. Clonar y ejecutar](#-1-clonar-y-ejecutar)
+- [🆕 2. Crear el proyecto desde cero](#-2-crear-el-proyecto-desde-cero)
+- [☁️ 3. Configurar Supabase](#️-3-configurar-supabase)
+- [🔌 4. Conectar Angular con Supabase](#-4-conectar-angular-con-supabase)
+- [🔑 5. Crear el servicio de autenticación](#-5-crear-el-servicio-de-autenticación)
+- [📱 6. Construir la pantalla de login](#-6-construir-la-pantalla-de-login)
+- [🧭 7. Configurar las rutas](#-7-configurar-las-rutas)
+- [🔄 8. Comprender el flujo de autenticación](#-8-comprender-el-flujo-de-autenticación)
+- [🛡️ Seguridad](#️-seguridad)
+- [🧪 Pruebas y problemas frecuentes](#-pruebas-y-problemas-frecuentes)
+- [📝 Actividad para estudiantes](#-actividad-para-estudiantes)
+- [📚 Recursos](#-recursos)
 
-Supabase es una plataforma Backend as a Service (BaaS) que proporciona diferentes servicios para desarrollar aplicaciones.
+## 🎯 Objetivos
 
-Entre sus principales características se encuentran:
+Al terminar esta práctica podrás:
 
-* Base de datos PostgreSQL.
-* Autenticación de usuarios.
-* Almacenamiento de archivos.
-* APIs.
-* Funciones del lado del servidor.
-* Servicios en tiempo real.
+- Crear una aplicación **Ionic + Angular Standalone**.
+- Conectar una aplicación móvil con **Supabase Auth**.
+- Registrar usuarios con correo electrónico y contraseña.
+- Iniciar y cerrar sesión.
+- Consultar la sesión y comprender la diferencia entre autenticación y autorización.
+- Identificar las precauciones de seguridad necesarias antes de publicar una app.
 
-En este proyecto utilizaremos principalmente Supabase Authentication.
+## 🧰 Tecnologías y requisitos
 
-⸻
+| Tecnología | Función |
+|:--|:--|
+| **Ionic** | Componentes visuales para la app móvil |
+| **Angular Standalone** | Componentes y navegación sin NgModules |
+| **TypeScript** | Lógica de la aplicación |
+| **Supabase Auth** | Registro, inicio de sesión y tokens |
+| **Capacitor** | Integración opcional con Android/iOS |
 
-2. Arquitectura de la aplicación
+**Antes de empezar:** instala Node.js, npm, Git e Ionic CLI; crea una cuenta de Supabase.
 
-La aplicación utiliza una arquitectura cliente-servidor.
-
-┌───────────────────────────────┐
-│       Aplicación Ionic        │
-│                               │
-│     Angular Standalone        │
-│                               │
-│  ┌─────────────────────────┐  │
-│  │      Login Page         │  │
-│  └────────────┬────────────┘  │
-│               │               │
-│  ┌────────────▼────────────┐  │
-│  │    Servicio Angular     │  │
-│  │       Supabase          │  │
-│  └────────────┬────────────┘  │
-└───────────────┼───────────────┘
-                │
-                │ HTTPS
-                ▼
-┌───────────────────────────────┐
-│           Supabase            │
-│                               │
-│      Authentication           │
-│                               │
-│         PostgreSQL            │
-└───────────────────────────────┘
-
-¿Cómo funciona?
-
-1. El usuario ingresa su correo electrónico y contraseña.
-2. Angular recibe los datos del formulario.
-3. La aplicación invoca un servicio de autenticación.
-4. El servicio envía la solicitud a Supabase.
-5. Supabase verifica las credenciales.
-6. Si son correctas, devuelve una sesión.
-7. La aplicación permite acceder a las funcionalidades protegidas.
-
-Importante: La validación de credenciales se realiza en Supabase, no directamente en la aplicación móvil.
-
-⸻
-
-3. Requisitos previos
-
-Antes de comenzar, instalar:
-
-* Node.js.
-* npm.
-* Ionic CLI.
-* Visual Studio Code.
-* Git.
-
-Verificar las instalaciones:
-
+```bash
 node --version
 npm --version
-ionic --version
 git --version
-
-Si Ionic CLI no está instalado:
-
 npm install -g @ionic/cli
+ionic --version
+```
 
-⸻
+## 🏗️ Arquitectura
 
-4. Descargar el proyecto
+```mermaid
+flowchart LR
+    U[👤 Usuario] --> P[📱 Página de login]
+    P --> S[🧩 Servicio Angular]
+    S --> A[☁️ Supabase Auth]
+    A -->|Sesión o error| S
+    S --> P
+```
 
-Clonar el repositorio:
+> [!TIP]
+> La aplicación **no verifica contraseñas por su cuenta**. Envía las credenciales mediante el SDK de Supabase, que gestiona la autenticación.
 
+## 🚀 1. Clonar y ejecutar
+
+```bash
 git clone https://github.com/jzaldumbide/loginsupabase.git
-
-Ingresar al directorio:
-
 cd loginsupabase
-
-Instalar dependencias:
-
 npm install
-
-Ejecutar la aplicación:
-
 ionic serve
+```
 
-Por defecto, la aplicación estará disponible en:
+Abre la dirección que muestre la consola (habitualmente `http://localhost:8100`).
 
-http://localhost:8100
+> [!IMPORTANT]
+> Para que el login funcione, el proyecto debe apuntar a un proyecto Supabase válido. Revisa dónde se configuran la **Project URL** y la **publishable key** en la implementación que descargaste.
 
-Para que la autenticación funcione, también será necesario configurar las credenciales de Supabase utilizadas por el proyecto.
+<details>
+<summary>💡 ¿Qué hace cada comando?</summary>
 
-⸻
+| Comando | Explicación |
+|:--|:--|
+| `git clone` | Descarga el repositorio |
+| `cd` | Entra en su carpeta |
+| `npm install` | Instala dependencias declaradas en `package.json` |
+| `ionic serve` | Compila y ejecuta el servidor de desarrollo |
 
-5. Crear una aplicación desde cero
+</details>
 
-Si deseamos reproducir el ejercicio, podemos comenzar creando un nuevo proyecto.
+## 🆕 2. Crear el proyecto desde cero
 
+Si quieres **reconstruir el ejercicio**, en lugar de clonar el repositorio:
+
+```bash
 ionic start loginsupabase blank --type=angular-standalone
-
-Ingresar al directorio:
-
 cd loginsupabase
-
-Ejecutar:
-
-ionic serve
-
-Esto creará una aplicación Ionic con Angular y componentes Standalone.
-
-¿Qué significa Standalone?
-
-Angular Standalone permite desarrollar componentes sin necesidad de declararlos dentro de un NgModule.
-
-Ejemplo:
-
-import { Component } from '@angular/core';
-import { IonContent, IonHeader } from '@ionic/angular/standalone';
-@Component({
-  selector: 'app-home',
-  standalone: true,
-  imports: [
-    IonContent,
-    IonHeader
-  ],
-  templateUrl: './home.page.html'
-})
-export class HomePage {}
-
-Los componentes utilizados deben importarse explícitamente.
-
-⸻
-
-6. Crear un proyecto en Supabase
-
-Paso 1. Crear una cuenta
-
-Ingresar a la plataforma Supabase y crear una cuenta.
-
-Paso 2. Crear un proyecto
-
-Seleccionar:
-
-New Project
-
-Configurar:
-
-* Nombre del proyecto.
-* Organización.
-* Contraseña de la base de datos.
-* Región del servidor.
-
-Esperar a que Supabase termine de aprovisionar el proyecto.
-
-Paso 3. Obtener las credenciales
-
-En el panel del proyecto, buscar la configuración de API.
-
-Necesitamos:
-
-Project URL
-Publishable Key
-
-La URL tendrá una estructura similar a:
-
-https://xxxxxxxx.supabase.co
-
-La clave pública tendrá un formato similar a:
-
-sb_publishable_xxxxxxxxx
-
-Estas credenciales permitirán conectar nuestra aplicación con Supabase.
-
-Seguridad: Nunca colocar la clave service_role ni una clave secreta de Supabase en una aplicación Ionic. Las claves publicables están diseñadas para clientes, pero no sustituyen las políticas de seguridad de la base de datos.
-
-⸻
-
-7. Configurar autenticación
-
-En Supabase ingresar a:
-
-Authentication → Providers → Email
-
-Verificar que esté habilitada la autenticación mediante correo electrónico.
-
-Supabase permite trabajar con:
-
-* Correo y contraseña.
-* Enlaces mágicos.
-* Códigos OTP.
-* Proveedores externos, como Google.
-
-Para esta práctica utilizaremos correo y contraseña.
-
-Confirmación de correo
-
-Supabase puede solicitar que los usuarios confirmen su correo electrónico antes de iniciar sesión.
-
-Para probar el flujo completo, se recomienda mantener habilitada la confirmación de correo.
-
-⸻
-
-8. Instalar Supabase en Ionic
-
-Ejecutar:
-
 npm install @supabase/supabase-js
+ionic serve
+```
 
-Esta librería proporciona los métodos necesarios para comunicarse con Supabase.
+**¿Qué significa Standalone?** Cada componente declara sus dependencias en `imports`, sin necesidad de registrarse en un `NgModule`.
 
-Entre ellos:
-
-supabase.auth.signUp()
-supabase.auth.signInWithPassword()
-supabase.auth.getUser()
-supabase.auth.getSession()
-supabase.auth.signOut()
-
-⸻
-
-9. Configurar la conexión
-
-Crear el archivo:
-
-src/environments/environment.ts
-
-Contenido:
-
-export const environment = {
-  production: false,
-  supabaseUrl: 'https://TU-PROYECTO.supabase.co',
-  supabaseKey: 'TU_PUBLISHABLE_KEY'
-};
-
-Reemplazar los valores por las credenciales del proyecto.
-
-En un proyecto real, verificar que los archivos de configuración de producción y desarrollo utilicen las credenciales correctas.
-
-⸻
-
-10. Crear el servicio de Supabase
-
-Generar el servicio:
-
-ionic generate service services/supabase
-
-Esto creará un servicio Angular.
-
-Archivo:
-
-src/app/services/supabase.service.ts
-
-Implementación de referencia:
-
-import { Injectable } from '@angular/core';
-import {
-  createClient,
-  SupabaseClient
-} from '@supabase/supabase-js';
-import { environment } from
-  '../../environments/environment';
-@Injectable({
-  providedIn: 'root'
-})
-export class SupabaseService {
-  private supabase: SupabaseClient;
-  constructor() {
-    this.supabase = createClient(
-      environment.supabaseUrl,
-      environment.supabaseKey
-    );
-  }
-  async registrar(
-    email: string,
-    password: string
-  ) {
-    return await this.supabase.auth.signUp({
-      email,
-      password
-    });
-  }
-  async login(
-    email: string,
-    password: string
-  ) {
-    return await this.supabase.auth.signInWithPassword({
-      email,
-      password
-    });
-  }
-  async obtenerUsuario() {
-    return await this.supabase.auth.getUser();
-  }
-  async obtenerSesion() {
-    return await this.supabase.auth.getSession();
-  }
-  async logout() {
-    return await this.supabase.auth.signOut();
-  }
-}
-
-Explicación del servicio
-
-@Injectable
-
-Permite que Angular administre el servicio mediante inyección de dependencias.
-
-@Injectable({
-  providedIn: 'root'
-})
-
-Esto permite compartir una misma instancia del servicio en la aplicación.
-
-createClient()
-
-Inicializa la comunicación con Supabase.
-
-this.supabase = createClient(
-  environment.supabaseUrl,
-  environment.supabaseKey
-);
-
-signUp()
-
-Registra un nuevo usuario.
-
-this.supabase.auth.signUp({
-  email,
-  password
-});
-
-signInWithPassword()
-
-Permite autenticar un usuario existente.
-
-this.supabase.auth.signInWithPassword({
-  email,
-  password
-});
-
-getUser()
-
-Consulta el usuario autenticado y valida su identidad con el servidor de autenticación.
-
-getSession()
-
-Recupera la información de la sesión disponible en el cliente.
-
-No debe utilizarse por sí solo como mecanismo de autorización para operaciones sensibles.
-
-signOut()
-
-Finaliza la sesión del usuario.
-
-⸻
-
-11. Crear la página de Login
-
-Generar una página:
-
-ionic generate page pages/login
-
-En una aplicación Standalone, verificar que el componente importe los elementos Ionic que utiliza.
-
-Ejemplo de lógica:
-
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {
-  IonContent,
-  IonItem,
-  IonInput,
-  IonButton
-} from '@ionic/angular/standalone';
-import { SupabaseService } from
-  '../../services/supabase.service';
+```ts
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    FormsModule,
-    IonContent,
-    IonItem,
-    IonInput,
-    IonButton
-  ],
+  imports: [FormsModule, IonContent, IonInput, IonButton],
+  templateUrl: './login.page.html'
+})
+export class LoginPage {}
+```
+
+## ☁️ 3. Configurar Supabase
+
+1. Entra en el [panel de Supabase](https://supabase.com/dashboard) y crea un proyecto.
+2. En **Authentication → Providers → Email**, comprueba que el proveedor Email esté habilitado.
+3. Busca la **Project URL** y la **publishable key** en la configuración de API del proyecto.
+4. Decide si exigirás **confirmación del correo electrónico** (recomendado).
+
+| Dato | Ejemplo | ¿Puede ir en el cliente? |
+|:--|:--|:--:|
+| Project URL | `https://ejemplo.supabase.co` | ✅ |
+| Publishable key | `sb_publishable_...` | ✅ |
+| Secret / service role key | **No mostrar** | ❌ |
+
+> [!CAUTION]
+> **Nunca** incluyas claves secretas ni `service_role` en una app Ionic, archivos públicos o repositorios. La publishable key no otorga autorización por sí misma: aplica políticas **Row Level Security (RLS)** a las tablas expuestas.
+
+## 🔌 4. Conectar Angular con Supabase
+
+En un proyecto creado desde cero, configura el archivo `src/environments/environment.ts`:
+
+```ts
+export const environment = {
+  production: false,
+  supabaseUrl: 'https://TU_PROYECTO.supabase.co',
+  supabaseKey: 'TU_PUBLISHABLE_KEY'
+};
+```
+
+> [!NOTE]
+> El archivo `environment.ts` se usa aquí como **ejemplo de configuración**. La estructura del repositorio existente puede ser distinta. Revisa también el entorno de producción si vas a compilar una versión distribuible.
+
+Instala el SDK si todavía no está instalado:
+
+```bash
+npm install @supabase/supabase-js
+```
+
+## 🔑 5. Crear el servicio de autenticación
+
+Genera el servicio:
+
+```bash
+ionic generate service services/supabase
+```
+
+Implementación de referencia en `src/app/services/supabase.service.ts`:
+
+```ts
+import { Injectable } from '@angular/core';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { environment } from '../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class SupabaseService {
+  private readonly client: SupabaseClient = createClient(
+    environment.supabaseUrl,
+    environment.supabaseKey
+  );
+
+  registrar(email: string, password: string) {
+    return this.client.auth.signUp({ email, password });
+  }
+
+  iniciarSesion(email: string, password: string) {
+    return this.client.auth.signInWithPassword({ email, password });
+  }
+
+  obtenerUsuario() {
+    return this.client.auth.getUser();
+  }
+
+  obtenerSesion() {
+    return this.client.auth.getSession();
+  }
+
+  cerrarSesion() {
+    return this.client.auth.signOut();
+  }
+}
+```
+
+### 🧠 ¿Qué hace cada método?
+
+| Método | Resultado |
+|:--|:--|
+| `signUp()` | Solicita el registro de un usuario |
+| `signInWithPassword()` | Valida credenciales e inicia sesión |
+| `getUser()` | Consulta el usuario autenticado mediante Supabase Auth |
+| `getSession()` | Recupera la sesión disponible en el cliente |
+| `signOut()` | Cierra la sesión |
+
+> [!IMPORTANT]
+> `getSession()` sirve para gestionar la experiencia de usuario, pero **no sustituye la verificación de identidad y permisos del lado del servidor**.
+
+## 📱 6. Construir la pantalla de login
+
+Genera una página standalone:
+
+```bash
+ionic generate page pages/login
+```
+
+### `src/app/pages/login/login.page.ts`
+
+```ts
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import {
+  IonButton, IonContent, IonInput, IonItem
+} from '@ionic/angular/standalone';
+import { SupabaseService } from '../../services/supabase.service';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [FormsModule, IonButton, IonContent, IonInput, IonItem],
   templateUrl: './login.page.html'
 })
 export class LoginPage {
   email = '';
   password = '';
+  mensaje = '';
+  cargando = false;
+
   constructor(
-    private supabaseService: SupabaseService
+    private readonly auth: SupabaseService,
+    private readonly router: Router
   ) {}
-  async iniciarSesion() {
-    const { data, error } =
-      await this.supabaseService.login(
-        this.email,
-        this.password
+
+  async ingresar() {
+    this.mensaje = '';
+    this.cargando = true;
+    try {
+      const { error } = await this.auth.iniciarSesion(
+        this.email.trim(), this.password
       );
-    if (error) {
-      console.error(error.message);
-      return;
+      if (error) {
+        this.mensaje = 'No se pudo iniciar sesión. Revisa tus credenciales.';
+        return;
+      }
+      await this.router.navigateByUrl('/home', { replaceUrl: true });
+    } catch {
+      this.mensaje = 'No se pudo conectar con el servicio.';
+    } finally {
+      this.cargando = false;
     }
-    console.log(
-      'Usuario autenticado:',
-      data.user
-    );
+  }
+
+  async registrar() {
+    this.mensaje = '';
+    this.cargando = true;
+    try {
+      const { error } = await this.auth.registrar(
+        this.email.trim(), this.password
+      );
+      this.mensaje = error
+        ? 'No se pudo completar el registro. Verifica los datos.'
+        : 'Registro procesado. Revisa tu correo si se requiere confirmación.';
+    } catch {
+      this.mensaje = 'No se pudo conectar con el servicio.';
+    } finally {
+      this.cargando = false;
+    }
   }
 }
+```
 
-Interfaz HTML
+### `src/app/pages/login/login.page.html`
 
-Archivo:
-
-login.page.html
+```html
 <ion-content class="ion-padding">
-  <h1>Iniciar sesión</h1>
-  <ion-item>
-    <ion-input
-      label="Correo electrónico"
-      labelPlacement="stacked"
-      type="email"
-      [(ngModel)]="email">
-    </ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input
-      label="Contraseña"
-      labelPlacement="stacked"
-      type="password"
-      [(ngModel)]="password">
-    </ion-input>
-  </ion-item>
-  <ion-button
-    expand="block"
-    (click)="iniciarSesion()">
-    Ingresar
-  </ion-button>
+  <div style="max-width: 440px; margin: 15vh auto 0;">
+    <h1>🔐 Bienvenido</h1>
+    <p>Inicia sesión o crea una cuenta</p>
+
+    <ion-item>
+      <ion-input
+        label="Correo electrónico"
+        labelPlacement="stacked"
+        type="email"
+        autocomplete="email"
+        [(ngModel)]="email">
+      </ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-input
+        label="Contraseña"
+        labelPlacement="stacked"
+        type="password"
+        autocomplete="current-password"
+        [(ngModel)]="password">
+      </ion-input>
+    </ion-item>
+
+    <ion-button expand="block" [disabled]="cargando || !email || !password"
+                (click)="ingresar()">
+      Iniciar sesión
+    </ion-button>
+
+    <ion-button expand="block" fill="outline"
+                [disabled]="cargando || !email || !password"
+                (click)="registrar()">
+      Crear cuenta
+    </ion-button>
+
+    <p role="status" aria-live="polite">{{ mensaje }}</p>
+  </div>
 </ion-content>
+```
 
-¿Qué hace ngModel?
+> [!TIP]
+> `[(ngModel)]` sincroniza los campos con las propiedades del componente. Para aplicaciones reales, añade validación de correo, longitud mínima de contraseña, indicadores de carga y mensajes de error accesibles.
 
-La directiva:
+## 🧭 7. Configurar las rutas
 
-[(ngModel)]="email"
+En `src/app/app.routes.ts`, incorpora la ruta de login **sin eliminar las rutas que ya tenga tu proyecto**:
 
-permite realizar una vinculación bidireccional entre el formulario y una propiedad del componente.
-
-Cuando el usuario escribe en el campo, Angular actualiza automáticamente la variable email.
-
-⸻
-
-12. Registrar usuarios
-
-Para registrar un usuario se utiliza:
-
-async registrarUsuario() {
-  const { data, error } =
-    await this.supabaseService.registrar(
-      this.email,
-      this.password
-    );
-  if (error) {
-    console.error(error.message);
-    return;
-  }
-  console.log(
-    'Registro procesado:',
-    data.user
-  );
+```ts
+{
+  path: 'login',
+  loadComponent: () =>
+    import('./pages/login/login.page').then(m => m.LoginPage)
 }
+```
+
+Para abrir la página de login directamente, puedes navegar a `/login`.
+
+> [!WARNING]
+> La navegación a `/home` del ejemplo presupone que esa ruta existe. **Navegar a una página no la protege**. Para una pantalla privada debes agregar un guard que compruebe el estado de autenticación; la seguridad de los datos debe imponerse también con RLS en Supabase.
+
+## 🔄 8. Comprender el flujo de autenticación
+
+```mermaid
+flowchart TD
+    A[📱 Abrir aplicación] --> B{¿Tiene sesión?}
+    B -->|No| C[Formulario de login]
+    C --> D[Enviar credenciales]
+    D --> E{¿Supabase las acepta?}
+    E -->|No| F[Mostrar error]
+    F --> C
+    E -->|Sí| G[Sesión autenticada]
+    B -->|Sí| G
+    G --> H[🏠 Pantalla principal]
+    H --> I[🚪 Cerrar sesión]
+    I --> C
+```
+
+<details>
+<summary>🔍 Autenticación vs. autorización</summary>
+
+- **Autenticación:** ¿quién eres? Ejemplo: iniciar sesión con correo y contraseña.
+- **Autorización:** ¿qué puedes hacer? Ejemplo: leer únicamente tus propios registros.
+- **JWT:** token firmado que representa información asociada a la sesión.
+- **RLS:** políticas de PostgreSQL que restringen las filas accesibles a cada usuario.
+
+</details>
+
+## 🛡️ Seguridad
+
+- [ ] No almacenar contraseñas en tablas propias ni en `localStorage`.
+- [ ] No usar claves secretas de Supabase en el cliente.
+- [ ] Mantener habilitada la confirmación de correo cuando corresponda.
+- [ ] Aplicar RLS a las tablas que contienen datos de usuarios.
+- [ ] Proteger rutas para mejorar la experiencia de navegación.
+- [ ] Validar autorización en el backend, no solo en Angular.
+- [ ] Configurar correctamente las URL de redirección para autenticación por correo.
+- [ ] Evitar mostrar tokens o credenciales en registros de producción.
+
+> [!CAUTION]
+> Este ejemplo es **educativo**. Antes de desplegar en producción, revisa recuperación de contraseña, gestión de errores, políticas RLS, protección de rutas y persistencia segura de sesiones en dispositivos móviles.
+
+## 🧪 Pruebas y problemas frecuentes
+
+| Situación | Qué revisar |
+|:--|:--|
+| No inicia sesión | Correo, contraseña y confirmación de email |
+| `Invalid login credentials` | Credenciales o existencia del usuario |
+| Error de conexión | URL de Supabase y acceso a internet |
+| No aparece la página | Ruta registrada en `app.routes.ts` |
+| Error con `ngModel` | Importación de `FormsModule` |
+| Error de componente Ionic | Importación del componente desde `@ionic/angular/standalone` |
+| Registro correcto pero sin sesión | Confirmación de correo habilitada |
+| Acceso denegado a datos | Políticas RLS y permisos |
+
+### Lista rápida de comprobación
+
+```text
+[ ] La aplicación inicia con ionic serve
+[ ] Se muestra el formulario
+[ ] Puedo registrar un usuario
+[ ] Recibo el correo de confirmación, si está habilitado
+[ ] Puedo iniciar sesión
+[ ] Los errores se muestran correctamente
+[ ] Puedo cerrar sesión
+```
+
+## 📝 Actividad para estudiantes
+
+**Reto:** extender el ejemplo de autenticación con una experiencia de usuario más completa.
+
+| Fase | Actividad | Evidencia |
+|:--|:--|:--|
+| 1 | Crear formulario de registro con confirmación de contraseña | Captura y código |
+| 2 | Validar campos y mostrar errores | Pruebas de validación |
+| 3 | Mostrar el correo del usuario autenticado | Pantalla de perfil |
+| 4 | Implementar cierre de sesión | Demostración |
+| 5 | Proteger una ruta con un guard | Prueba de acceso sin sesión |
+| 6 | Explicar el manejo de la sesión | Respuestas en el README |
+
+**Preguntas de reflexión:**
+
+1. ¿En qué se diferencian `getUser()` y `getSession()`?
+2. ¿Qué ocurre si la confirmación de correo está activada?
+3. ¿Por qué una clave publicable no equivale a una clave secreta?
+4. ¿Por qué un guard de Angular no reemplaza las políticas RLS?
+5. ¿Qué ventajas tiene usar un servicio Angular para centralizar la autenticación?
+
+<details>
+<summary>📦 Entregables sugeridos</summary>
+
+- Repositorio con el código fuente.
+- Capturas de registro, login y pantalla autenticada.
+- Breve explicación de la arquitectura.
+- Respuestas a las cinco preguntas.
+- Demostración funcional en clase.
 
-Si la confirmación de correo está habilitada, el usuario deberá confirmar su dirección antes de iniciar sesión.
+</details>
 
-Un registro exitoso no siempre implica que exista una sesión activa.
+## 📚 Recursos
 
-⸻
+- [Documentación oficial de Ionic](https://ionicframework.com/docs)
+- [Angular: componentes standalone](https://angular.dev/guide/components)
+- [Supabase Auth](https://supabase.com/docs/guides/auth)
+- [Supabase JavaScript: autenticación](https://supabase.com/docs/reference/javascript/auth-signinwithpassword)
+- [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [GitHub: diagramas Mermaid](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)
 
-13. Cerrar sesión
+---
 
-Para cerrar sesión:
+<div align="center">
 
-async cerrarSesion() {
-  const { error } =
-    await this.supabaseService.logout();
-  if (error) {
-    console.error(error.message);
-    return;
-  }
-  console.log('Sesión cerrada');
-}
+**👨‍🏫 Juan Pablo Zaldumbide**  
+Escuela Politécnica Nacional · Desarrollo de Aplicaciones Móviles
 
-Supabase elimina la sesión activa del cliente según el alcance configurado para el cierre de sesión.
+⭐ Si este material te resulta útil, puedes marcar el repositorio con una estrella.
 
-⸻
-
-14. Flujo completo de autenticación
-
-              INICIO
-                │
-                ▼
-       Pantalla de Login
-                │
-                ▼
-      Ingresar credenciales
-                │
-                ▼
-      Servicio de Supabase
-                │
-                ▼
-       Supabase Auth
-                │
-                ▼
-      ¿Credenciales válidas?
-           /          \
-         NO            SÍ
-         │              │
-         ▼              ▼
-    Mostrar error   Crear sesión
-         │              │
-         ▼              ▼
-       Login        Página privada
-                        │
-                        ▼
-                   Cerrar sesión
-                        │
-                        ▼
-                       Login
-
-⸻
-
-15. Conceptos importantes
-
-Autenticación
-
-Proceso mediante el cual una aplicación verifica la identidad de un usuario.
-
-Ejemplo:
-
-Correo: estudiante@ejemplo.com
-Contraseña: ********
-
-Autorización
-
-Proceso que determina qué operaciones puede realizar un usuario autenticado.
-
-Ejemplo:
-
-Usuario normal:
-- Consultar información.
-Administrador:
-- Consultar información.
-- Crear registros.
-- Eliminar registros.
-
-Autenticación y autorización son procesos diferentes.
-
-Sesión
-
-Representa el estado de autenticación de un usuario.
-
-Supabase utiliza tokens para administrar las sesiones.
-
-JWT
-
-JSON Web Token es un formato de token que permite transportar información verificable.
-
-Supabase utiliza tokens de acceso para autenticar solicitudes.
-
-⸻
-
-16. Seguridad
-
-Para desarrollar aplicaciones seguras:
-
-1. No almacenar contraseñas manualmente.
-2. No incluir claves secretas en el código cliente.
-3. Validar los datos ingresados.
-4. Gestionar correctamente los errores.
-5. Proteger las rutas privadas.
-6. Utilizar políticas Row Level Security (RLS) en las tablas.
-7. Utilizar HTTPS.
-8. Verificar la identidad y los permisos en el backend.
-
-Importante: Ocultar una página mediante Angular no garantiza que los datos estén protegidos.
-
-La autorización debe aplicarse también en Supabase mediante políticas de acceso.
-
-⸻
-
-17. Actividad práctica
-
-Objetivo
-
-Extender la aplicación de autenticación implementando nuevas funcionalidades.
-
-Parte 1. Registro
-
-Implementar una pantalla que permita registrar usuarios utilizando:
-
-* Correo electrónico.
-* Contraseña.
-* Confirmación de contraseña.
-
-Parte 2. Login
-
-Implementar validaciones para:
-
-* Campos obligatorios.
-* Formato de correo.
-* Contraseña vacía.
-* Credenciales incorrectas.
-
-Parte 3. Página privada
-
-Crear una página que muestre:
-
-Bienvenido
-Usuario:
-estudiante@ejemplo.com
-[ Cerrar sesión ]
-
-La página solamente deberá estar disponible para usuarios autenticados.
-
-Parte 4. Persistencia
-
-Verificar qué sucede cuando:
-
-1. El usuario inicia sesión.
-2. Actualiza la aplicación.
-3. Cierra y vuelve a abrir la aplicación.
-4. Cierra sesión.
-
-Explicar cómo se administra la sesión.
-
-Parte 5. Investigación
-
-Responder:
-
-1. ¿Qué diferencia existe entre autenticación y autorización?
-2. ¿Qué es un JWT?
-3. ¿Qué información devuelve signInWithPassword()?
-4. ¿Para qué sirve getSession()?
-5. ¿Cuál es la diferencia entre getUser() y getSession()?
-6. ¿Por qué no debemos almacenar contraseñas directamente en PostgreSQL?
-7. ¿Qué es Row Level Security?
-8. ¿Qué ventajas ofrece Supabase frente a desarrollar un backend de autenticación desde cero?
-
-⸻
-
-18. Entregables
-
-Los estudiantes deberán entregar:
-
-* Repositorio GitHub con el código fuente.
-* Aplicación funcional.
-* Registro de usuarios.
-* Inicio y cierre de sesión.
-* Página privada.
-* README con instrucciones.
-* Capturas de funcionamiento.
-* Respuestas a las preguntas de investigación.
-
-⸻
-
-19. Recursos
-
-Repositorio del ejercicio
-
-https://github.com/jzaldumbide/loginsupabase
-
-Documentación oficial
-
-Supabase:
-
-https://supabase.com/docs
-
-Supabase Auth:
-
-https://supabase.com/docs/guides/auth
-
-Ionic:
-
-https://ionicframework.com/docs
-
-Angular:
-
-https://angular.dev
-
-⸻
-
-Autor
-
-Juan Pablo Zaldumbide
-
-Desarrollo de Aplicaciones Móviles
-
-Escuela Politécnica Nacional — Ecuador
+</div>
